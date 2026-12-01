@@ -370,22 +370,22 @@ ifeq ($(ARCH),loongarch64)
     endif
 endif
 
-# Pack relative relocations where the linker can, as RELR tables take a
-# fraction of the room. LLD before 15 only knows --pack-dyn-relocs.
-ifneq ($(call TCH_LINKER_HAS_Z_FLAG,pack-relative-relocs),)
-    override LDFLAGS += \
-        -Wl,-z,pack-relative-relocs
-else
-    ifneq ($(call TCH_LINKER_HAS_FLAG,--pack-dyn-relocs),)
-        override LDFLAGS += \
-            -Wl,--pack-dyn-relocs=relr
-    endif
-endif
-
 # Tell the compiler as well if it takes the flag, as it otherwise passes
 # its own default on to the linker.
 override LDFLAGS += \
     $(call TCH_DRIVER_HAS_LINK_FLAG,-pie)
+
+# Pack relative relocations where the linker can and objcopy takes them, as
+# RELR tables take a fraction of the room. LLD before 15 only knows
+# --pack-dyn-relocs.
+override RELR_LDFLAGS := $(call TCH_LINKER_HAS_Z_FLAG,pack-relative-relocs)
+ifeq ($(RELR_LDFLAGS),)
+    ifneq ($(call TCH_LINKER_HAS_FLAG,--pack-dyn-relocs),)
+        override RELR_LDFLAGS := -Wl,--pack-dyn-relocs=relr
+    endif
+endif
+override LDFLAGS += \
+    $(call TCH_DRIVER_LINKS_WITH,$(RELR_LDFLAGS))
 
 # Check that the linker links correctly, now that the flags are final.
 ifneq ($(BUILD_GOALS),)
