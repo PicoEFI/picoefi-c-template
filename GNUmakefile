@@ -292,8 +292,8 @@ ifeq ($(ARCH),ia32)
     # every firmware structure with a 64 bit member wrong, so check the
     # alignment rather than the flag.
     ifneq ($(BUILD_GOALS),)
-        override CC_ALIGNS_64BIT := $(shell ! printf 'struct s { char c; long long x; };\n_Static_assert(sizeof(struct s) == 16, "");\n' | $(call TCH_COMPILE,CC,-c -o /dev/null,-); echo $$?)
-        ifneq ($(CC_ALIGNS_64BIT),1)
+        override CC_MISALIGNS_64BIT := $(shell printf 'struct s { char c; long long x; };\n_Static_assert(sizeof(struct s) != 16, "");\n' | $(call TCH_COMPILE,CC,-c -o /dev/null,-) && echo 1)
+        ifeq ($(CC_MISALIGNS_64BIT),1)
             $(error The compiler does not align 64 bit types to 8 bytes)
         endif
     endif
@@ -338,8 +338,8 @@ ifeq ($(ARCH),loongarch64)
     # the ABI out of the ELF header it writes. LTO is turned off for the
     # check, as it would write bitcode with no such header instead.
     ifeq ($(TCH_CC_IS_CLANG),1)
-        override CC_FLOAT_ABI := $(shell $(call TCH_COMPILE,CC,-fno-lto -c -o -) | od -A n -t x1 -j 48 -N 1)
-        ifeq ($(filter %1,$(CC_FLOAT_ABI)),)
+        override CC_FLOAT_ABI := $(shell $(call TCH_COMPILE,CC,-fno-lto -c -o -) | od -A n -t x1 -j 48 -N 1 2>/dev/null)
+        ifneq ($(filter-out %1,$(CC_FLOAT_ABI)),)
             $(error The compiler does not record the soft float ABI)
         endif
     endif
