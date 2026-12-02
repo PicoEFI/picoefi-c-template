@@ -438,6 +438,10 @@ bin-$(ARCH)/$(OUTPUT): GNUmakefile obj-$(ARCH)/CC obj-$(ARCH)/CFLAGS obj-$(ARCH)
 # runtime that LTO does not account for, so never build those with LTO.
 obj-$(ARCH)/src/memory.c.o obj-$(ARCH)/freestanding-lgrt/src/freestanding-lgrt.c.o: override CFLAGS += -fno-lto
 
+# PicoEFI's relocator, which entry.S calls before anything is relocated, is
+# never built with LTO either, so that no other code is mixed into it.
+obj-$(ARCH)/picoefi/src/$(ARCH)/reloc.c.o: override CFLAGS += -fno-lto
+
 # Compilation rules for *.c files.
 obj-$(ARCH)/%.c.o: %.c GNUmakefile obj-$(ARCH)/CC obj-$(ARCH)/CFLAGS obj-$(ARCH)/CPPFLAGS
 	mkdir -p "$(dir $@)"
