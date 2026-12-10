@@ -292,7 +292,7 @@ ifeq ($(ARCH),ia32)
     # every firmware structure with a 64 bit member wrong, so check the
     # alignment rather than the flag.
     ifneq ($(BUILD_GOALS),)
-        override CC_MISALIGNS_64BIT := $(shell printf 'struct s { char c; long long x; };\n_Static_assert(sizeof(struct s) != 16, "");\n' | $(call TCH_COMPILE,CC,-c -o /dev/null,-) && echo 1)
+        override CC_MISALIGNS_64BIT := $(shell printf 'struct s { char c; long long x; };\n_Static_assert(sizeof(struct s) != 16, "");\n' | $(call TCH_COMPILE_SOURCE,CC,-c -o /dev/null,-) && echo 1)
         ifeq ($(CC_MISALIGNS_64BIT),1)
             $(error The compiler does not align 64 bit types to 8 bytes)
         endif
@@ -322,7 +322,7 @@ endif
 ifeq ($(ARCH),riscv64)
     # Clang called this code model "small" before the ISA's own name.
     override CFLAGS += \
-        $(or $(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=medlow,-mcode-model),$(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=small,-mcode-model))
+        $(or $(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=medlow),$(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=small))
     # The UEFI RISC-V binding forbids relying on unaligned accesses.
     # Compilers without the flag never make them.
     override CFLAGS += \
@@ -354,7 +354,7 @@ ifeq ($(ARCH),loongarch64)
     endif
     # Clang called this code model "small" before the ISA's own name.
     override CFLAGS += \
-        $(or $(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=normal,-mcode-model),$(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=small,-mcode-model))
+        $(or $(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=normal),$(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-mcmodel=small))
     # Some Clangs do not record the LoongArch ABI in LTO objects, so pass
     # it to LTO if the IR does not record it.
     ifeq ($(TCH_CC_IS_CLANG),1)
