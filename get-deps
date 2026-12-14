@@ -54,12 +54,12 @@ clone_repo_commit \
 clone_repo_commit \
     https://github.com/osdev0/gmake-toolchain-helper.git \
     gmake-toolchain-helper \
-    0d9adc0683cec68fca3145f2361f10469ca60847
+    953e0018abbad6a614f4d00cf3c4ff1af6d55aa2
 
 clone_repo_commit \
     https://github.com/PicoEFI/PicoEFI.git \
     picoefi \
-    f58ad23683c6e5ac3ca7a9d777676e9d16500cef
+    2e50ce3e169db63ae734321c865517266da7d856
 
 touch .deps-obtained
 
