@@ -296,9 +296,9 @@ ifneq ($(BUILD_GOALS),)
         override CFLAGS += \
             $(call TCH_DRIVER_HAS_COMPILE_FLAG,CC,-fcf-protection=none)
         # Clang below 9 takes -malign-double and ignores it, which lays out
-        # every firmware structure with a 64 bit member wrong, so check the
+        # every firmware structure with a 64-bit member wrong, so check the
         # alignment rather than the flag.
-        $(call TCH_DRIVER_COMPILES_SOURCE,CC,struct s { char c; long long x; }; typedef char t[sizeof(struct s) == 16 ? 1 : -1];,The compiler takes -malign-double$(TCH_COMMA) but does not align 64 bit types to 8 bytes)
+        $(call TCH_DRIVER_COMPILES_SOURCE,CC,struct s { char c; long long x; }; typedef char t[sizeof(struct s) == 16 ? 1 : -1];,The compiler takes -malign-double$(TCH_COMMA) but does not align 64-bit types to 8 bytes)
     endif
     ifeq ($(ARCH),x86_64)
         override CFLAGS += \
